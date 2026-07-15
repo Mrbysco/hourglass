@@ -19,23 +19,21 @@
 
 package net.lavabucket.hourglass.config;
 
+import net.lavabucket.hourglass.Hourglass;
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.config.ConfigTracker;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.payload.ConfigFilePayload;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.apache.logging.log4j.LogManager;
+
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-
-import org.apache.logging.log4j.LogManager;
-import net.lavabucket.hourglass.Hourglass;
-import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.config.ConfigTracker;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.config.ModConfig.Type;
-import net.minecraftforge.fml.event.config.ModConfigEvent.Reloading;
-import net.minecraftforge.network.NetworkInitialization;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.packets.ConfigData;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 /**
  * A very quick and very dirty method of synchronizing server configuration with clients.
@@ -53,7 +51,7 @@ public class ConfigSynchronizer {
      * @param event  the config reload event, provided by the event bus
      */
     @SubscribeEvent
-    public static void onModConfigEvent(final Reloading event) {
+    public static void onModConfigEvent(final ModConfigEvent.Reloading event) {
         final ModConfig config = event.getConfig();
         final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null
@@ -76,14 +74,14 @@ public class ConfigSynchronizer {
             Field configsByModField = ConfigTracker.class.getDeclaredField("configsByMod");
             configsByModField.setAccessible(true);
             ConfigTracker configTracker = ConfigTracker.INSTANCE;
-            var configsByMod = (Map<String, Map<Type, ModConfig>>) configsByModField.get(configTracker);
+            var configsByMod = (Map<String, Map<ModConfig.Type, ModConfig>>) configsByModField.get(configTracker);
 
             ModConfig modConfig = configsByMod.get(Hourglass.MOD_ID).get(ModConfig.Type.SERVER);
             Path configFilePath = modConfig.getFullPath();
             String configFileName = modConfig.getFileName();
             byte[] configRawData = Files.readAllBytes(configFilePath);
-            ConfigData configData = new ConfigData(configFileName, configRawData);
-            NetworkInitialization.PLAY.send(configData, PacketDistributor.ALL.noArg());
+            ConfigFilePayload configData = new ConfigFilePayload(configFileName, configRawData);
+            PacketDistributor.sendToAllPlayers(configData);
 
         } catch (Exception e) {
             LogManager.getLogger().error("Failed to sync server config with clients.", e);

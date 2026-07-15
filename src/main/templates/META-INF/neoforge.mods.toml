@@ -42,7 +42,7 @@ authors="${authors}" #optional
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Hourglass is a Minecraft Forge mod that gives you control over the passage of time. It allows you to customize the length of the day-night cycle and alters the Minecraft sleep mechanic by accelerating the speed of time.
+Hourglass is a Minecraft NeoForge mod that gives you control over the passage of time. It allows you to customize the length of the day-night cycle and alters the Minecraft sleep mechanic by accelerating the speed of time.
 
 This mod (optionally) replaces the vanilla sleep functionality with a smooth and natural transition to morning by accelerating the passage of time while you're in bed. In multiplayer, time will pass faster depending on the percentage of players who are currently sleeping. This removes the need for any sleep voting system or player threshold, as any number of players can have an impact on the duration of the night.
 
@@ -51,11 +51,11 @@ Hourglass allows for customization of the day-night cycle duration, and can cont
 
 [[dependencies."${modId}"]] #optional
     # the mod ID of the dependency
-    modId="forge" #mandatory
+    modId="neoforge" #mandatory
     # Does this dependency have to exist - if not, ordering below must be specified
-    mandatory=true #mandatory
+    type="required" #mandatory
     # The version range of the dependency
-    versionRange="${forgeVersionRange}" #mandatory
+    versionRange="${neoVersionRange}" #mandatory
     # An ordering relationship for the dependency - BEFORE or AFTER required if the relationship is not mandatory
     ordering="NONE"
     # Side this dependency is applied on - BOTH, CLIENT or SERVER
@@ -63,7 +63,7 @@ Hourglass allows for customization of the day-night cycle duration, and can cont
 
 [[dependencies."${modId}"]]
     modId="minecraft"
-    mandatory=true
+    type="required"
     # This version range declares a minimum of the current minecraft version up to but not including the next major version
     versionRange="${minecraftVersionRange}"
     ordering="NONE"

@@ -22,11 +22,10 @@ package net.lavabucket.hourglass.client;
 import net.lavabucket.hourglass.time.Time;
 import net.lavabucket.hourglass.wrappers.ClientLevelWrapper;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.event.TickEvent.ClientTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.event.TickEvent.RenderTickEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
  * This class detects time updates from the server and interpolates the changes over time to smooth
@@ -48,13 +47,13 @@ public class TimeInterpolator {
     /**
      * Event listener that is called when a new level is loaded.
      *
-     * When switching dimensions, this is usually called <b>before</b> {@link WorldEvent.Unload}
+     * When switching dimensions, this is usually called <b>before</b> {@link LevelEvent.Unload}
      * has been called for the old dimension.
      *
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent
-    public static void onWorldLoad(LevelEvent.Load event) {
+    public static void onLevelLoad(LevelEvent.Load event) {
         if (ClientLevelWrapper.isClientLevel(event.getLevel())) {
             ClientLevelWrapper level = new ClientLevelWrapper(event.getLevel());
             instance = new TimeInterpolator(level);
@@ -64,13 +63,13 @@ public class TimeInterpolator {
     /**
      * Event listener that is called when a level is unloaded.
      *
-     * When switching dimensions, this is usually called <b>after</b> a {@link WorldEvent.Load}
+     * When switching dimensions, this is usually called <b>after</b> a {@link LevelEvent.Load}
      * event has been dispatched for the new level.
      *
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent
-    public static void onWorldUnload(LevelEvent.Unload event) {
+    public static void onLevelUnload(LevelEvent.Unload event) {
         if (instance != null && instance.level.get().equals(event.getLevel())) {
             instance = null;
         }
@@ -81,19 +80,18 @@ public class TimeInterpolator {
      *
      * This function calls {@link #partialTick(float)} if the conditions are correct. It is
      * important to note that a couple render ticks can happen in a dimension after the dimension
-     * has been unloaded and {@link #onWorldUnload(WorldEvent.Unload)} has been called on it.
+     * has been unloaded and {@link #onLevelUnload(LevelEvent.Unload)} has been called on it.
      *
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent
-    public static void onRenderTickEvent(RenderTickEvent event) {
+    public static void onRenderFrameEvent(RenderFrameEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (event.phase == Phase.START
-                && !minecraft.isPaused()
+        if (!minecraft.isPaused()
                 && instance != null
                 && instance.level.get().equals(minecraft.level)) {
 
-            instance.partialTick(event.renderTickTime);
+            instance.partialTick(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         }
     }
 
@@ -104,11 +102,10 @@ public class TimeInterpolator {
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent
-    public static void OnClientTickEvent(ClientTickEvent event) {
+    public static void onClientTickEvent(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
 
-        if (event.phase == Phase.END
-                && !minecraft.isPaused()
+        if (!minecraft.isPaused()
                 && instance != null
                 && instance.level.get().equals(minecraft.level)) {
 

@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 /**
  * This class acts as a wrapper for {@link ServerPlayer} to increase the consistency of the
@@ -40,7 +40,7 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
  */
 public class ServerPlayerWrapper extends Wrapper<ServerPlayer> {
 
-    private static Method tickEffectsMethod = ObfuscationReflectionHelper.findMethod(LivingEntity.class, "m_21217_");
+    private static Method tickEffectsMethod = ObfuscationReflectionHelper.findMethod(LivingEntity.class, "tickEffects");
     static { tickEffectsMethod.setAccessible(true); }
 
     /** The class that this {@code Wrapper} wraps. */
@@ -92,7 +92,7 @@ public class ServerPlayerWrapper extends Wrapper<ServerPlayer> {
     public void sendMobEffectUpdatePackets() {
         for (MobEffectInstance e : get().getActiveEffects()) {
             int id = get().getId();
-            ClientboundUpdateMobEffectPacket packet = new ClientboundUpdateMobEffectPacket(id, e);
+            ClientboundUpdateMobEffectPacket packet = new ClientboundUpdateMobEffectPacket(id, e, false); //TODO: Check if the boolean is correct for the packet
             get().connection.send(packet);
         }
     }

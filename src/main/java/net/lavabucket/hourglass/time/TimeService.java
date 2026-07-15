@@ -23,6 +23,7 @@ import static net.lavabucket.hourglass.Hourglass.MARKER;
 import static net.lavabucket.hourglass.config.HourglassConfig.SERVER_CONFIG;
 
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +33,7 @@ import net.lavabucket.hourglass.time.effects.TimeEffect;
 import net.lavabucket.hourglass.utils.MathUtils;
 import net.lavabucket.hourglass.wrappers.ServerLevelWrapper;
 import net.lavabucket.hourglass.wrappers.TimePacketWrapper;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Handles the Hourglass time and sleep functionality for a level.
@@ -95,7 +96,7 @@ public class TimeService {
 
     private void handleMorning() {
         long time = level.get().getDayTime();
-        ForgeEventFactory.onSleepFinished(level.get(), time, time);
+        EventHooks.onSleepFinished(level.get(), time, time);
         sleepStatus.removeAllSleepers();
         level.wakeUpAllPlayers();
 
@@ -275,7 +276,7 @@ public class TimeService {
     }
 
     private Collection<TimeEffect> getActiveTimeEffects() {
-        return TimeEffects.REGISTRY.get().getValues();
+        return TimeEffects.REGISTRY.stream().collect(Collectors.toSet());
     }
 
 }

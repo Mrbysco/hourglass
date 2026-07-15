@@ -23,17 +23,14 @@ import net.lavabucket.hourglass.client.gui.ScreenAlignment;
 import net.lavabucket.hourglass.message.TemplateMessage.MessageTarget;
 import net.lavabucket.hourglass.time.Time;
 import net.lavabucket.hourglass.time.effects.EffectCondition;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.Builder;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
-import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
-import net.minecraftforge.common.ForgeConfigSpec.IntValue;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
+import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 /**
  * Configuration class for Hourglass.
@@ -44,23 +41,21 @@ public class HourglassConfig {
     public static final ClientConfig CLIENT_CONFIG = new ClientConfig(new Builder());
 
     /**
-     * Register this class's configs with the mod loading context.
-     * @param event  the event, provided by the mod event bus
+     * Register this class's configs with mod container.
+     * @param container  the mod container
      */
-    @SubscribeEvent
-    public static void onConstructModEvent(FMLConstructModEvent event) {
-        final ModLoadingContext context = ModLoadingContext.get();
-        context.registerConfig(ModConfig.Type.SERVER, SERVER_CONFIG.spec);
-        context.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG.spec);
+    public static void register(ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, SERVER_CONFIG.spec);
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG.spec);
     }
 
     /** Server-specific configuration file. */
     public static class ServerConfig {
 
-        public final ForgeConfigSpec spec;
+        public final ModConfigSpec spec;
 
-        public final DoubleValue daySpeed;
-        public final DoubleValue nightSpeed;
+        public final ModConfigSpec.DoubleValue daySpeed;
+        public final ModConfigSpec.DoubleValue nightSpeed;
 
         public final EnumValue<EffectCondition> weatherEffect;
         public final EnumValue<EffectCondition> randomTickEffect;
@@ -70,10 +65,10 @@ public class HourglassConfig {
         public final EnumValue<EffectCondition> blockEntityEffect;
 
         public final BooleanValue enableSleepFeature;
-        public final DoubleValue sleepSpeedMin;
-        public final DoubleValue sleepSpeedMax;
-        public final DoubleValue sleepSpeedAll;
-        public final DoubleValue sleepSpeedCurve;
+        public final ModConfigSpec.DoubleValue sleepSpeedMin;
+        public final ModConfigSpec.DoubleValue sleepSpeedMax;
+        public final ModConfigSpec.DoubleValue sleepSpeedAll;
+        public final ModConfigSpec.DoubleValue sleepSpeedCurve;
         public final BooleanValue clearWeatherOnWake;
         public final BooleanValue displayBedClock;
         public final BooleanValue allowDaySleep;
@@ -94,7 +89,7 @@ public class HourglassConfig {
          * Constructs an instance of an Hourglass server config.
          * @param builder  a Forge config builder instance
          */
-        public ServerConfig(final ForgeConfigSpec.Builder builder) {
+        public ServerConfig(final ModConfigSpec.Builder builder) {
 
             builder.push("time"); // time
 
@@ -276,7 +271,7 @@ public class HourglassConfig {
     /** Client-specific configuration file. */
     public static class ClientConfig {
 
-        public final ForgeConfigSpec spec;
+        public final ModConfigSpec spec;
 
         public final EnumValue<ScreenAlignment> clockAlignment;
         public final IntValue clockScale;
@@ -287,7 +282,7 @@ public class HourglassConfig {
          * Constructs an instance of an Hourglass client config.
          * @param builder  a Forge config builder instance
          */
-        public ClientConfig(final ForgeConfigSpec.Builder builder) {
+        public ClientConfig(final ModConfigSpec.Builder builder) {
 
             builder.push("gui"); // gui
 

@@ -19,21 +19,18 @@
 
 package net.lavabucket.hourglass;
 
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
-
 import net.lavabucket.hourglass.command.HourglassCommand;
 import net.lavabucket.hourglass.config.ConfigSynchronizer;
 import net.lavabucket.hourglass.config.HourglassConfig;
 import net.lavabucket.hourglass.message.HourglassMessages;
 import net.lavabucket.hourglass.registry.TimeEffects;
 import net.lavabucket.hourglass.time.TimeServiceManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
 
 /** This class contains the mod entry point, as well as some constants related to the mod itself. */
 @Mod(Hourglass.MOD_ID)
@@ -45,19 +42,16 @@ public class Hourglass {
     public static final Marker MARKER = MarkerManager.getMarker(MOD_ID);
 
     /** Mod entry point. */
-    public Hourglass() {
-        final IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        final IEventBus forgeBus = MinecraftForge.EVENT_BUS;
+    public Hourglass(IEventBus modBus, ModContainer container) {
+        final IEventBus neoBus = NeoForge.EVENT_BUS;
 
-        modBus.register(HourglassConfig.class);
+        HourglassConfig.register(container);
         modBus.register(ConfigSynchronizer.class);
-        modBus.register(TimeEffects.class);
+        TimeEffects.register(modBus);
 
-        forgeBus.register(TimeServiceManager.class);
-        forgeBus.register(HourglassMessages.class);
-        forgeBus.register(HourglassCommand.class);
-
-        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> HourglassClient::new);
+        neoBus.register(TimeServiceManager.class);
+        neoBus.register(HourglassMessages.class);
+        neoBus.register(HourglassCommand.class);
     }
 
 }

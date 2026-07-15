@@ -23,6 +23,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -34,9 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper.UnableToAccessFieldException;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper.UnableToFindMethodException;
+import net.neoforged.fml.util.ObfuscationReflectionHelper.UnableToAccessFieldException;
 
 /**
  * This class acts as a wrapper for {@link ServerLevel} to increase consistency between Minecraft
@@ -114,7 +113,7 @@ public class ServerLevelWrapper extends Wrapper<ServerLevel> {
      */
     public void setSleepStatus(SleepStatus newStatus) {
         try {
-            Field sleepStatus = ObfuscationReflectionHelper.findField(levelClass, "f_143245_");
+            Field sleepStatus = ObfuscationReflectionHelper.findField(levelClass, "sleepStatus");
             sleepStatus.setAccessible(true);
             sleepStatus.set(this.get(), newStatus);
         } catch (IllegalArgumentException | IllegalAccessException | SecurityException | UnableToAccessFieldException e) {
@@ -136,10 +135,11 @@ public class ServerLevelWrapper extends Wrapper<ServerLevel> {
     /** Ticks all loaded block entities in this level. */
     public void tickBlockEntities() {
         try {
-            Method tickBlockEntitiesMethod = ObfuscationReflectionHelper.findMethod(Level.class, "m_46463_");
+            Method tickBlockEntitiesMethod = ObfuscationReflectionHelper.findMethod(Level.class, "tickBlockEntities");
             tickBlockEntitiesMethod.setAccessible(true);
             tickBlockEntitiesMethod.invoke(get());
-        } catch (IllegalArgumentException | SecurityException | UnableToFindMethodException | IllegalAccessException | InvocationTargetException e) {
+        } catch (IllegalArgumentException | SecurityException |
+                 ObfuscationReflectionHelper.UnableToFindMethodException | IllegalAccessException | InvocationTargetException e) {
             LOGGER.warn(Hourglass.MARKER, "Error ticking block entities.", e);
             return;
         }

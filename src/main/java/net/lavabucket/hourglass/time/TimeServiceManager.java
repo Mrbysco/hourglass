@@ -21,13 +21,12 @@ package net.lavabucket.hourglass.time;
 
 import net.lavabucket.hourglass.config.HourglassConfig;
 import net.lavabucket.hourglass.wrappers.ServerLevelWrapper;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.SleepingTimeCheckEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.Event.Result;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Creates {@link TimeService} objects and passes events to them.
@@ -47,16 +46,29 @@ public class TimeServiceManager {
      * if sleep is allowed at the current time.
      *
      * @param event  the event provided by the Forge event bus
-     * @see SleepingTimeCheckEvent
+     * @see CanPlayerSleepEvent
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onDaySleepCheck(SleepingTimeCheckEvent event) {
+    public static void onCanSleep(CanPlayerSleepEvent event) {
+        if (event.getProblem() == null) return;
         if (service != null
                 && service.level.get().equals(event.getEntity().level())
                 && HourglassConfig.SERVER_CONFIG.enableSleepFeature.get()
                 && HourglassConfig.SERVER_CONFIG.allowDaySleep.get()) {
 
-            event.setResult(Result.ALLOW);
+            event.setProblem(null);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCanContinueSleeping(CanContinueSleepingEvent event) {
+        if (event.mayContinueSleeping()) return;
+        if (service != null
+            && service.level.get().equals(event.getEntity().level())
+            && HourglassConfig.SERVER_CONFIG.enableSleepFeature.get()
+            && HourglassConfig.SERVER_CONFIG.allowDaySleep.get()) {
+
+            event.setContinueSleeping(true);
         }
     }
 
@@ -68,15 +80,28 @@ public class TimeServiceManager {
      * if sleep is allowed at the current time.
      *
      * @param event  the event provided by the Forge event bus
-     * @see SleepingTimeCheckEvent
+     * @see CanPlayerSleepEvent
      */
     @SubscribeEvent
-    public static void onSleepingCheckEvent(SleepingTimeCheckEvent event) {
+    public static void onCanSleepDuringDay(CanPlayerSleepEvent event) {
+        if (event.getProblem() == null) return;
         if (service != null && service.level.get().equals(event.getEntity().level())) {
             Time time = service.getDayTime().timeOfDay();
             if (HourglassConfig.SERVER_CONFIG.enableSleepFeature.get()
                     && time.compareTo(VANILLA_SLEEP_END) >= 0) {
-                event.setResult(Result.ALLOW);
+                event.setProblem(null);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCanContinueSleepingDuringDay(CanContinueSleepingEvent event) {
+        if (event.mayContinueSleeping()) return;
+        if (service != null && service.level.get().equals(event.getEntity().level())) {
+            Time time = service.getDayTime().timeOfDay();
+            if (HourglassConfig.SERVER_CONFIG.enableSleepFeature.get()
+                    && time.compareTo(VANILLA_SLEEP_END) >= 0) {
+                event.setContinueSleeping(true);
             }
         }
     }
@@ -114,9 +139,8 @@ public class TimeServiceManager {
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onWorldTick(TickEvent.LevelTickEvent event) {
-        if (event.side == LogicalSide.SERVER && event.phase == TickEvent.Phase.START
-                && service != null && service.level.get() == event.level) {
+    public static void onWorldTick(LevelTickEvent.Pre event) {
+        if (!event.getLevel().isClientSide() && service != null && service.level.get() == event.getLevel()) {
             service.tick();
         }
     }

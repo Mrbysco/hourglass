@@ -19,18 +19,18 @@
 
 package net.lavabucket.hourglass.message;
 
-import static net.lavabucket.hourglass.config.HourglassConfig.SERVER_CONFIG;
-
 import net.lavabucket.hourglass.config.HourglassConfig;
 import net.lavabucket.hourglass.time.SleepStatus;
 import net.lavabucket.hourglass.time.TimeService;
 import net.lavabucket.hourglass.time.TimeServiceManager;
 import net.lavabucket.hourglass.wrappers.ServerLevelWrapper;
 import net.lavabucket.hourglass.wrappers.ServerPlayerWrapper;
-import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
-import net.minecraftforge.event.entity.player.SleepingTimeCheckEvent;
-import net.minecraftforge.event.level.SleepFinishedTimeEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+
+import static net.lavabucket.hourglass.config.HourglassConfig.SERVER_CONFIG;
 
 /** This class listens for events and sends out Hourglass chat notifications. */
 public class HourglassMessages {
@@ -40,7 +40,7 @@ public class HourglassMessages {
      * @param event  the event provided by the Forge event bus
      */
     @SubscribeEvent
-    public static void onSleepingCheckEvent(SleepingTimeCheckEvent event) {
+    public static void onSleepingCheckEvent(CanPlayerSleepEvent event) {
         TimeService service = TimeServiceManager.service;
 
         if (SERVER_CONFIG.enableSleepFeature.get() == true

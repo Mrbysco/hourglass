@@ -31,17 +31,16 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.server.command.EnumArgument;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
-import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
-import net.minecraftforge.common.ForgeConfigSpec.IntValue;
-import net.minecraftforge.server.command.EnumArgument;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
+import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
 
 /**
  * This class is used to create command trees for accessing and modifying Forge configuration values
@@ -77,7 +76,7 @@ public class ConfigCommand {
      * @param configValue the {@code IntValue} to register
      * @return this, for chaining
      */
-    public ConfigCommand register(IntValue configValue) {
+    public ConfigCommand register(ModConfigSpec.IntValue configValue) {
         return register(configValue, IntegerArgumentType.integer(), Integer.class);
     }
 
@@ -92,7 +91,7 @@ public class ConfigCommand {
      * @param argumentType  the {@code ArgumentType} used to parse the value in the 'modify' command
      * @return this, for chaining
      */
-    public ConfigCommand register(IntValue configValue, ArgumentType<Integer> argumentType) {
+    public ConfigCommand register(ModConfigSpec.IntValue configValue, ArgumentType<Integer> argumentType) {
         return register(configValue, argumentType, Integer.class);
     }
 
@@ -167,7 +166,7 @@ public class ConfigCommand {
      * @param valueClass  the underlying data class of the config value and argument type
      * @return this, for chaining
      */
-    public <T> ConfigCommand register(ConfigValue<T> configValue, ArgumentType<T> argumentType, Class<T> valueClass) {
+    public <T> ConfigCommand register(ModConfigSpec.ConfigValue<T> configValue, ArgumentType<T> argumentType, Class<T> valueClass) {
         return register(new ConfigCommandEntry<>(configValue, argumentType, valueClass));
     }
 
@@ -265,7 +264,7 @@ public class ConfigCommand {
      * Command handler that is executed during a config 'modify' command.
      *
      * Retrieves the new config value as an argument from the command context, sets the
-     * {@link ConfigValue} stored in {@code entry}, and finally calls {@link #modifySuccessHandler}
+     * {@link ModConfigSpec.ConfigValue} stored in {@code entry}, and finally calls {@link #modifySuccessHandler}
      * or {@link #modifyFailureHandler}.
      *
      * @param <T>  the underlying data class of the command entry
